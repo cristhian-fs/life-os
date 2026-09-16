@@ -1,6 +1,5 @@
-import { HTTPException } from "hono/http-exception";
 import * as HttpStatusCodes from "stoker/http-status-codes";
-import type { AppRouteHandler } from "@/lib/types";
+import type { AuthedRouteHandler } from "@/lib/types";
 import { ensureInitialized } from "@/lib/utils";
 import { TypeORMWorkAnalyticsRepository } from "@/repositories/typeorm/typeorm-work-analytics-repository";
 import { AvgWishlistWaitTimeUseCase } from "@/use-cases/avg-wishlist-wait-time-use-case";
@@ -16,19 +15,10 @@ import type {
   WorkStatusFunnelRoute,
 } from "./work-analytics.routes";
 
-function requireUser(c: { get: (key: "user") => unknown }) {
-  const user = c.get("user") as { id: string } | null;
 
-  if (!user) {
-    throw new HTTPException(401, { message: "Unauthorized" });
-  }
-
-  return user;
-}
-
-export const backlog: AppRouteHandler<WorkBacklogRoute> = async (c) => {
+export const backlog: AuthedRouteHandler<WorkBacklogRoute> = async (c) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
   const { from, to, bucketUnit } = c.req.valid("query");
 
   const repository = new TypeORMWorkAnalyticsRepository(dataSource);
@@ -50,11 +40,11 @@ export const backlog: AppRouteHandler<WorkBacklogRoute> = async (c) => {
   );
 };
 
-export const statusFunnel: AppRouteHandler<WorkStatusFunnelRoute> = async (
+export const statusFunnel: AuthedRouteHandler<WorkStatusFunnelRoute> = async (
   c,
 ) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
   const { from, to } = c.req.valid("query");
 
   const repository = new TypeORMWorkAnalyticsRepository(dataSource);
@@ -68,10 +58,10 @@ export const statusFunnel: AppRouteHandler<WorkStatusFunnelRoute> = async (
   return c.json(data, HttpStatusCodes.OK);
 };
 
-export const completedCount: AppRouteHandler<CompletedWorksCountRoute> =
+export const completedCount: AuthedRouteHandler<CompletedWorksCountRoute> =
   async (c) => {
     const dataSource = await ensureInitialized();
-    const user = requireUser(c);
+    const user = c.get("user");
     const { from, to, type } = c.req.valid("query");
 
     const repository = new TypeORMWorkAnalyticsRepository(dataSource);
@@ -86,11 +76,11 @@ export const completedCount: AppRouteHandler<CompletedWorksCountRoute> =
     return c.json({ count: data }, HttpStatusCodes.OK);
   };
 
-export const avgWishlistWaitTime: AppRouteHandler<
+export const avgWishlistWaitTime: AuthedRouteHandler<
   AvgWishlistWaitTimeRoute
 > = async (c) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
   const { from, to, type } = c.req.valid("query");
 
   const repository = new TypeORMWorkAnalyticsRepository(dataSource);
@@ -105,11 +95,11 @@ export const avgWishlistWaitTime: AppRouteHandler<
   return c.json({ avg_seconds: data }, HttpStatusCodes.OK);
 };
 
-export const summary: AppRouteHandler<WorkConsumptionSummaryRoute> = async (
+export const summary: AuthedRouteHandler<WorkConsumptionSummaryRoute> = async (
   c,
 ) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
 
   const repository = new TypeORMWorkAnalyticsRepository(dataSource);
   const useCase = new WorkConsumptionSummaryUseCase(repository);

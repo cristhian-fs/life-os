@@ -1,6 +1,5 @@
-import { HTTPException } from "hono/http-exception";
 import * as HttpStatusCodes from "stoker/http-status-codes";
-import type { AppRouteHandler } from "@/lib/types";
+import type { AuthedRouteHandler } from "@/lib/types";
 import { ensureInitialized } from "@/lib/utils";
 import { WorkPresenter } from "@/presenters/work-presenter";
 import { TypeORMArticleDetailRepository } from "@/repositories/typeorm/typeorm-article-detail-repository";
@@ -21,15 +20,6 @@ import type {
   UpdateWorkRoute,
 } from "./work.routes";
 
-function requireUser(c: { get: (key: "user") => unknown }) {
-  const user = c.get("user") as { id: string } | null;
-
-  if (!user) {
-    throw new HTTPException(401, { message: "Unauthorized" });
-  }
-
-  return user;
-}
 
 async function makeDetailRepositories(): Promise<WorkDetailRepositories> {
   const dataSource = await ensureInitialized();
@@ -43,9 +33,9 @@ async function makeDetailRepositories(): Promise<WorkDetailRepositories> {
   };
 }
 
-export const create: AppRouteHandler<CreateWorkRoute> = async (c) => {
+export const create: AuthedRouteHandler<CreateWorkRoute> = async (c) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
 
   const payload = c.req.valid("json");
 
@@ -61,9 +51,9 @@ export const create: AppRouteHandler<CreateWorkRoute> = async (c) => {
   return c.json(WorkPresenter.toHTTP(work, detail), HttpStatusCodes.OK);
 };
 
-export const list: AppRouteHandler<ListWorksRoute> = async (c) => {
+export const list: AuthedRouteHandler<ListWorksRoute> = async (c) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
 
   const worksRepository = new TypeORMWorkRepository(dataSource);
   const detailRepositories = await makeDetailRepositories();
@@ -74,9 +64,9 @@ export const list: AppRouteHandler<ListWorksRoute> = async (c) => {
   return c.json(WorkPresenter.toHTTPList(works), HttpStatusCodes.OK);
 };
 
-export const update: AppRouteHandler<UpdateWorkRoute> = async (c) => {
+export const update: AuthedRouteHandler<UpdateWorkRoute> = async (c) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
 
   const { id } = c.req.valid("param");
   const payload = c.req.valid("json");
@@ -103,9 +93,9 @@ export const update: AppRouteHandler<UpdateWorkRoute> = async (c) => {
   return c.json(WorkPresenter.toHTTP(work, detail), HttpStatusCodes.OK);
 };
 
-export const deleteWork: AppRouteHandler<DeleteWorkRoute> = async (c) => {
+export const deleteWork: AuthedRouteHandler<DeleteWorkRoute> = async (c) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
 
   const { id } = c.req.valid("param");
 

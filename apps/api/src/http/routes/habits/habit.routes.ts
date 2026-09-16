@@ -118,7 +118,7 @@ export type UpdateHabitRoute = typeof update;
 export const deleteHabit = createRoute({
   tags,
   method: "delete",
-  path: "habits/{id}",
+  path: "/habits/{id}",
   summary: "Delete a user habit",
   request: {
     params: IdUUIDParamsSchema,

@@ -1,11 +1,9 @@
-import { createRouter } from "@/lib/create-app";
-import { loggedIn } from "@/http/middlewares/logged-in";
+import { createAuthedRouter } from "@/lib/create-app";
 
 import * as handlers from "./habit.handlers";
 import * as routes from "./habit.routes";
 
-const router = createRouter();
-router.use("*", loggedIn);
+const router = createAuthedRouter();
 
 export default router
   .openapi(routes.list, handlers.list)

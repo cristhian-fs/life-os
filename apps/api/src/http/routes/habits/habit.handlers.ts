@@ -1,7 +1,6 @@
-import { HTTPException } from "hono/http-exception";
 import * as HttpStatusCodes from "stoker/http-status-codes";
 import { ensureInitialized } from "@/lib/utils";
-import type { AppRouteHandler } from "@/lib/types";
+import type { AuthedRouteHandler } from "@/lib/types";
 import type {
   ArchiveHabitRoute,
   BestStreaksRoute,
@@ -35,15 +34,9 @@ import { HistoryBarUseCase } from "@/use-cases/history-bar-use-case";
 import { HabitsTodayUseCase } from "@/use-cases/habits-today-use-case";
 import { HabitsProgressSummaryUseCase } from "@/use-cases/habits-progress-summary-use-case";
 
-export const create: AppRouteHandler<CreateHabitRoute> = async (c) => {
+export const create: AuthedRouteHandler<CreateHabitRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const payload = c.req.valid("json");
 
@@ -58,15 +51,9 @@ export const create: AppRouteHandler<CreateHabitRoute> = async (c) => {
   return c.json(HabitPresenter.toHTTP(habit.habit), HttpStatusCodes.OK);
 };
 
-export const list: AppRouteHandler<ListHabitsRoute> = async (c) => {
+export const list: AuthedRouteHandler<ListHabitsRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const habitsRepository = new TypeORMHabitRepository(dataSource);
   const useCase = new GetUserHabitsUseCase(habitsRepository);
@@ -76,15 +63,9 @@ export const list: AppRouteHandler<ListHabitsRoute> = async (c) => {
   return c.json(HabitPresenter.toHTTPList(habits.habits), HttpStatusCodes.OK);
 };
 
-export const today: AppRouteHandler<TodayHabitsRoute> = async (c) => {
+export const today: AuthedRouteHandler<TodayHabitsRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const habitsRepository = new TypeORMHabitRepository(dataSource);
   const entriesRepository = new TypeORMEntryRepository(dataSource);
@@ -95,17 +76,11 @@ export const today: AppRouteHandler<TodayHabitsRoute> = async (c) => {
   return c.json(HabitPresenter.toHTTPList(habits), HttpStatusCodes.OK);
 };
 
-export const progressSummary: AppRouteHandler<
+export const progressSummary: AuthedRouteHandler<
   HabitProgressSummaryRoute
 > = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const habitsRepository = new TypeORMHabitRepository(dataSource);
   const entriesRepository = new TypeORMEntryRepository(dataSource);
@@ -131,15 +106,9 @@ export const progressSummary: AppRouteHandler<
   );
 };
 
-export const get: AppRouteHandler<GetHabitRoute> = async (c) => {
+export const get: AuthedRouteHandler<GetHabitRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
 
@@ -155,15 +124,9 @@ export const get: AppRouteHandler<GetHabitRoute> = async (c) => {
   return c.json(HabitPresenter.toHTTP(result.data), HttpStatusCodes.OK);
 };
 
-export const update: AppRouteHandler<UpdateHabitRoute> = async (c) => {
+export const update: AuthedRouteHandler<UpdateHabitRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
   const payload = c.req.valid("json");
@@ -184,15 +147,9 @@ export const update: AppRouteHandler<UpdateHabitRoute> = async (c) => {
   return c.json(HabitPresenter.toHTTP(habit), HttpStatusCodes.OK);
 };
 
-export const deleteHabit: AppRouteHandler<DeleteHabitRoute> = async (c) => {
+export const deleteHabit: AuthedRouteHandler<DeleteHabitRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
 
@@ -214,15 +171,9 @@ export const deleteHabit: AppRouteHandler<DeleteHabitRoute> = async (c) => {
   return c.json({ success, message: "Habit deleted" }, HttpStatusCodes.OK);
 };
 
-export const archiveHabit: AppRouteHandler<ArchiveHabitRoute> = async (c) => {
+export const archiveHabit: AuthedRouteHandler<ArchiveHabitRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
 
@@ -241,15 +192,9 @@ export const archiveHabit: AppRouteHandler<ArchiveHabitRoute> = async (c) => {
   return c.json(HabitPresenter.toHTTP(result.data), HttpStatusCodes.OK);
 };
 
-export const bestStreaks: AppRouteHandler<BestStreaksRoute> = async (c) => {
+export const bestStreaks: AuthedRouteHandler<BestStreaksRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
 
@@ -266,15 +211,9 @@ export const bestStreaks: AppRouteHandler<BestStreaksRoute> = async (c) => {
   return c.json(StreakPresenter.toHTTPList(result.data), HttpStatusCodes.OK);
 };
 
-export const scoreHistory: AppRouteHandler<ScoreHistoryRoute> = async (c) => {
+export const scoreHistory: AuthedRouteHandler<ScoreHistoryRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
   const { period } = c.req.valid("query");
@@ -292,15 +231,9 @@ export const scoreHistory: AppRouteHandler<ScoreHistoryRoute> = async (c) => {
   return c.json(ScorePresenter.toHTTPList(result.data), HttpStatusCodes.OK);
 };
 
-export const historyBar: AppRouteHandler<HistoryBarRoute> = async (c) => {
+export const historyBar: AuthedRouteHandler<HistoryBarRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
   const { period } = c.req.valid("query");
@@ -318,15 +251,9 @@ export const historyBar: AppRouteHandler<HistoryBarRoute> = async (c) => {
   return c.json(HistoryBarPresenter.toHTTPList(result.data), HttpStatusCodes.OK);
 };
 
-export const calendarMap: AppRouteHandler<CalendarMapRoute> = async (c) => {
+export const calendarMap: AuthedRouteHandler<CalendarMapRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
 

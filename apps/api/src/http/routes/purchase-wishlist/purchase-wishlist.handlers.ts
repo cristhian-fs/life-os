@@ -1,6 +1,5 @@
-import { HTTPException } from "hono/http-exception";
 import * as HttpStatusCodes from "stoker/http-status-codes";
-import type { AppRouteHandler } from "@/lib/types";
+import type { AuthedRouteHandler } from "@/lib/types";
 import { ensureInitialized } from "@/lib/utils";
 import { PurchaseWishlistPresenter } from "@/presenters/purchase-wishlist-presenter";
 import { TypeORMPurchaseWishlistRepository } from "@/repositories/typeorm/typeorm-purchase-wishlist-repository";
@@ -22,21 +21,12 @@ import type {
   UpdatePurchaseWishlistRoute,
 } from "./purchase-wishlist.routes";
 
-function requireUser(c: { get: (key: "user") => unknown }) {
-  const user = c.get("user") as { id: string } | null;
 
-  if (!user) {
-    throw new HTTPException(401, { message: "Unauthorized" });
-  }
-
-  return user;
-}
-
-export const create: AppRouteHandler<CreatePurchaseWishlistRoute> = async (
+export const create: AuthedRouteHandler<CreatePurchaseWishlistRoute> = async (
   c,
 ) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
 
   const payload = c.req.valid("json");
 
@@ -64,9 +54,9 @@ export const create: AppRouteHandler<CreatePurchaseWishlistRoute> = async (
   );
 };
 
-export const list: AppRouteHandler<ListPurchaseWishlistRoute> = async (c) => {
+export const list: AuthedRouteHandler<ListPurchaseWishlistRoute> = async (c) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
 
   const purchaseWishlistRepository = new TypeORMPurchaseWishlistRepository(
     dataSource,
@@ -83,11 +73,11 @@ export const list: AppRouteHandler<ListPurchaseWishlistRoute> = async (c) => {
   );
 };
 
-export const summary: AppRouteHandler<PendingWishlistSummaryRoute> = async (
+export const summary: AuthedRouteHandler<PendingWishlistSummaryRoute> = async (
   c,
 ) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
 
   const purchaseWishlistRepository = new TypeORMPurchaseWishlistRepository(
     dataSource,
@@ -109,11 +99,11 @@ export const summary: AppRouteHandler<PendingWishlistSummaryRoute> = async (
   );
 };
 
-export const monthlyCounts: AppRouteHandler<
+export const monthlyCounts: AuthedRouteHandler<
   MonthlyPurchaseCountsRoute
 > = async (c) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
   const { year } = c.req.valid("query");
 
   const purchaseWishlistRepository = new TypeORMPurchaseWishlistRepository(
@@ -135,9 +125,9 @@ export const monthlyCounts: AppRouteHandler<
   );
 };
 
-export const get: AppRouteHandler<GetPurchaseWishlistRoute> = async (c) => {
+export const get: AuthedRouteHandler<GetPurchaseWishlistRoute> = async (c) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
@@ -164,11 +154,11 @@ export const get: AppRouteHandler<GetPurchaseWishlistRoute> = async (c) => {
   );
 };
 
-export const update: AppRouteHandler<UpdatePurchaseWishlistRoute> = async (
+export const update: AuthedRouteHandler<UpdatePurchaseWishlistRoute> = async (
   c,
 ) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
 
   const { id } = c.req.valid("param");
   const payload = c.req.valid("json");
@@ -202,11 +192,11 @@ export const update: AppRouteHandler<UpdatePurchaseWishlistRoute> = async (
   );
 };
 
-export const deletePurchaseWishlist: AppRouteHandler<
+export const deletePurchaseWishlist: AuthedRouteHandler<
   DeletePurchaseWishlistRoute
 > = async (c) => {
   const dataSource = await ensureInitialized();
-  const user = requireUser(c);
+  const user = c.get("user");
 
   const { id } = c.req.valid("param");
 

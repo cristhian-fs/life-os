@@ -7,11 +7,12 @@ import * as HttpStatusCodes from "stoker/http-status-codes";
 import { serveEmojiFavicon } from "stoker/middlewares";
 import env from "@life-os/env";
 import authCors from "@/http/middlewares/auth-cors";
+import { loggedIn } from "@/http/middlewares/logged-in";
 import { pinoLogger } from "@/http/middlewares/pino-logger";
 import withSession from "@/http/middlewares/with-session";
 import { auth } from "./auth";
 import { ProblemCode, problem } from "./problem-details";
-import type { AppBindings, AppOpenAPI } from "./types";
+import type { AppBindings, AppOpenAPI, AuthedOpenAPI } from "./types";
 
 const notFound: NotFoundHandler = (c) => {
   return problem(c, HttpStatusCodes.NOT_FOUND, {
@@ -58,6 +59,16 @@ export function createRouter() {
       }
     },
   });
+}
+
+// The only supported way to build a router whose routes require a session.
+// The `loggedIn` guard is attached here rather than at each mount site, so a
+// new feature router cannot silently ship unauthenticated; in exchange
+// handlers get `AuthedRouteHandler`, where `c.get("user")` is non-nullable.
+export function createAuthedRouter(): AuthedOpenAPI {
+  const router = createRouter() as unknown as AuthedOpenAPI;
+  router.use("*", loggedIn);
+  return router;
 }
 
 export default function createApp() {

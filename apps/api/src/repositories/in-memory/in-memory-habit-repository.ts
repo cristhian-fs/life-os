@@ -20,7 +20,7 @@ export class InMemoryHabitsRepository implements HabitRepository {
       goal_period: data.goal_period,
       goal_value: data.goal_value ?? null,
       status: HabitStatus.ACTIVE,
-      active_weekdays: data.active_weekdays,
+      active_weekdays: data.active_weekdays ?? null,
       created_at: new Date(),
       updated_at: new Date(),
       archived_at: null,

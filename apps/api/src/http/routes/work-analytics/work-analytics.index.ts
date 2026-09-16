@@ -1,10 +1,8 @@
-import { loggedIn } from "@/http/middlewares/logged-in";
-import { createRouter } from "@/lib/create-app";
+import { createAuthedRouter } from "@/lib/create-app";
 import * as handlers from "./work-analytics.handlers";
 import * as routes from "./work-analytics.routes";
 
-const router = createRouter();
-router.use("*", loggedIn);
+const router = createAuthedRouter();
 
 export default router
   .openapi(routes.backlog, handlers.backlog)

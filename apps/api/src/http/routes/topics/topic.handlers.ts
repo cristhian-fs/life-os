@@ -1,7 +1,6 @@
-import { HTTPException } from "hono/http-exception";
 import * as HttpStatusCodes from "stoker/http-status-codes";
 import { ensureInitialized } from "@/lib/utils";
-import type { AppRouteHandler } from "@/lib/types";
+import type { AuthedRouteHandler } from "@/lib/types";
 import type {
   CreateTopicRoute,
   DeleteTopicRoute,
@@ -19,15 +18,9 @@ import { GetUserTopicTreeUseCase } from "@/use-cases/get-user-topic-tree";
 import { TypeORMTopicRepository } from "@/repositories/typeorm/typeorm-topic-repository";
 import { TopicPresenter } from "@/presenters/topic-presenter";
 
-export const create: AppRouteHandler<CreateTopicRoute> = async (c) => {
+export const create: AuthedRouteHandler<CreateTopicRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const payload = c.req.valid("json");
 
@@ -42,15 +35,9 @@ export const create: AppRouteHandler<CreateTopicRoute> = async (c) => {
   return c.json(TopicPresenter.toHTTP(topic), HttpStatusCodes.OK);
 };
 
-export const list: AppRouteHandler<ListTopicsRoute> = async (c) => {
+export const list: AuthedRouteHandler<ListTopicsRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const topicsRepository = new TypeORMTopicRepository(dataSource);
   const useCase = new GetUserTopicsUseCase(topicsRepository);
@@ -60,15 +47,9 @@ export const list: AppRouteHandler<ListTopicsRoute> = async (c) => {
   return c.json(TopicPresenter.toHTTPList(topics), HttpStatusCodes.OK);
 };
 
-export const get: AppRouteHandler<GetTopicRoute> = async (c) => {
+export const get: AuthedRouteHandler<GetTopicRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
 
@@ -84,15 +65,9 @@ export const get: AppRouteHandler<GetTopicRoute> = async (c) => {
   return c.json(TopicPresenter.toHTTP(result.data), HttpStatusCodes.OK);
 };
 
-export const update: AppRouteHandler<UpdateTopicRoute> = async (c) => {
+export const update: AuthedRouteHandler<UpdateTopicRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
   const payload = c.req.valid("json");
@@ -113,15 +88,9 @@ export const update: AppRouteHandler<UpdateTopicRoute> = async (c) => {
   return c.json(TopicPresenter.toHTTP(topic), HttpStatusCodes.OK);
 };
 
-export const deleteTopic: AppRouteHandler<DeleteTopicRoute> = async (c) => {
+export const deleteTopic: AuthedRouteHandler<DeleteTopicRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
 
@@ -143,15 +112,9 @@ export const deleteTopic: AppRouteHandler<DeleteTopicRoute> = async (c) => {
   return c.json({ success, message: "Topic deleted" }, HttpStatusCodes.OK);
 };
 
-export const tree: AppRouteHandler<TopicTreeRoute> = async (c) => {
+export const tree: AuthedRouteHandler<TopicTreeRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
 

@@ -1,7 +1,6 @@
-import { HTTPException } from "hono/http-exception";
 import * as HttpStatusCodes from "stoker/http-status-codes";
 import { ensureInitialized } from "@/lib/utils";
-import type { AppRouteHandler } from "@/lib/types";
+import type { AuthedRouteHandler } from "@/lib/types";
 import type {
   CreateEntryRoute,
   DeleteEntryRoute,
@@ -16,15 +15,9 @@ import { TypeORMEntryRepository } from "@/repositories/typeorm/typeorm-entry-rep
 import { TypeORMHabitRepository } from "@/repositories/typeorm/typeorm-habit-repository";
 import { EntryPresenter } from "@/presenters/entry-presenter";
 
-export const create: AppRouteHandler<CreateEntryRoute> = async (c) => {
+export const create: AuthedRouteHandler<CreateEntryRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const payload = c.req.valid("json");
 
@@ -51,15 +44,9 @@ export const create: AppRouteHandler<CreateEntryRoute> = async (c) => {
   return c.json(EntryPresenter.toHTTP(result.data), HttpStatusCodes.OK);
 };
 
-export const list: AppRouteHandler<ListEntriesRoute> = async (c) => {
+export const list: AuthedRouteHandler<ListEntriesRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { habitId, startDate, endDate } = c.req.valid("query");
 
@@ -88,15 +75,9 @@ export const list: AppRouteHandler<ListEntriesRoute> = async (c) => {
   return c.json(EntryPresenter.toHTTPList(result.data), HttpStatusCodes.OK);
 };
 
-export const update: AppRouteHandler<UpdateEntryRoute> = async (c) => {
+export const update: AuthedRouteHandler<UpdateEntryRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
   const { date, ...rest } = c.req.valid("json");
@@ -117,15 +98,9 @@ export const update: AppRouteHandler<UpdateEntryRoute> = async (c) => {
   return c.json(EntryPresenter.toHTTP(entry), HttpStatusCodes.OK);
 };
 
-export const deleteEntry: AppRouteHandler<DeleteEntryRoute> = async (c) => {
+export const deleteEntry: AuthedRouteHandler<DeleteEntryRoute> = async (c) => {
   const dataSource = await ensureInitialized();
   const user = c.get("user");
-
-  if (!user) {
-    throw new HTTPException(401, {
-      message: "Unauthorized",
-    });
-  }
 
   const { id } = c.req.valid("param");
 
