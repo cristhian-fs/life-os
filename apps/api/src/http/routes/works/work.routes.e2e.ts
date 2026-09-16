@@ -339,4 +339,46 @@ describe("[E2E] Works Routes", () => {
 
     await test.deleteUser(user.id);
   });
+
+  // Same guarantee for the update path: the work row and its detail row must
+  // move together, so a failed detail write must not leave the work's own
+  // columns updated.
+  it("should not apply a partial update when the detail write fails", async () => {
+    const user = test.createUser({ email: "partial@example.com" });
+    await test.saveUser(user);
+
+    const headers = await test.getAuthHeaders({ userId: user.id });
+    headers.set("content-type", "application/json");
+
+    const created = await app.request("/api/works", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        type: "book",
+        title: "Original Title",
+        creator: "Author",
+        status: "completed",
+        detail: { isbn: "1", pages: 10, publisher: "P" },
+      }),
+    });
+    expect(created.status).toBe(200);
+    const { id } = await created.json();
+
+    const res = await app.request(`/api/works/${id}`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify({
+        title: "Changed Title",
+        detail: { pages: 2147483648 },
+      }),
+    });
+
+    expect(res.status).toBe(500);
+
+    // The title change must have rolled back with the failed detail write.
+    const stored = await TestDataSource.getRepository(Work).findOneBy({ id });
+    expect(stored?.title).toBe("Original Title");
+
+    await test.deleteUser(user.id);
+  });
 });
