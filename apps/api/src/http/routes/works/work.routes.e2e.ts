@@ -297,4 +297,46 @@ describe("[E2E] Works Routes", () => {
     await test.deleteUser(owner.id);
     await test.deleteUser(other.id);
   });
+
+  // The container-level rollback is covered in lib/transaction.e2e.ts; this
+  // asserts the wiring is real end to end — that the POST handler actually
+  // runs inside the transaction, so a failure partway through leaves no
+  // orphan work behind for the list endpoint to trip over.
+  it("should not leave an orphan work when the detail write fails", async () => {
+    const user = test.createUser({ email: "orphan@example.com" });
+    await test.saveUser(user);
+
+    // getAuthHeaders returns a Headers instance: spreading it into an object
+    // literal silently drops the session cookie, so set content-type on it.
+    const headers = await test.getAuthHeaders({ userId: user.id });
+    headers.set("content-type", "application/json");
+
+    // Force the second write to fail at the database level: book_detail.pages
+    // is an int column, so a value past int4 range aborts the detail INSERT
+    // after the work INSERT has already happened.
+    const res = await app.request("/api/works", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        type: "book",
+        title: "Orphan Check",
+        creator: "Author",
+        status: "completed",
+        detail: { isbn: "1", pages: 2147483648, publisher: "P" },
+      }),
+    });
+
+    // Specifically a server error from the failed detail INSERT, not a 401:
+    // an auth failure would never reach the transaction and would make this
+    // test pass without proving anything.
+    expect(res.status).toBe(500);
+
+    // The work row must not have survived its own failed creation.
+    const works = await TestDataSource.getRepository(Work).findBy({
+      title: "Orphan Check",
+    });
+    expect(works).toEqual([]);
+
+    await test.deleteUser(user.id);
+  });
 });
