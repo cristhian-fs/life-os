@@ -1,7 +1,5 @@
 import * as HttpStatusCodes from "stoker/http-status-codes";
 import type { AuthedRouteHandler } from "@/lib/types";
-import { ensureInitialized } from "@/lib/utils";
-import { TypeORMWorkAnalyticsRepository } from "@/repositories/typeorm/typeorm-work-analytics-repository";
 import { AvgWishlistWaitTimeUseCase } from "@/use-cases/avg-wishlist-wait-time-use-case";
 import { CompletedWorksCountUseCase } from "@/use-cases/completed-works-count-use-case";
 import { WorkBacklogUseCase } from "@/use-cases/work-backlog-use-case";
@@ -15,13 +13,11 @@ import type {
   WorkStatusFunnelRoute,
 } from "./work-analytics.routes";
 
-
 export const backlog: AuthedRouteHandler<WorkBacklogRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
   const { from, to, bucketUnit } = c.req.valid("query");
 
-  const repository = new TypeORMWorkAnalyticsRepository(dataSource);
+  const repository = c.get("container").repositories.workAnalytics;
   const useCase = new WorkBacklogUseCase(repository);
 
   const { data } = await useCase.execute({
@@ -43,11 +39,10 @@ export const backlog: AuthedRouteHandler<WorkBacklogRoute> = async (c) => {
 export const statusFunnel: AuthedRouteHandler<WorkStatusFunnelRoute> = async (
   c,
 ) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
   const { from, to } = c.req.valid("query");
 
-  const repository = new TypeORMWorkAnalyticsRepository(dataSource);
+  const repository = c.get("container").repositories.workAnalytics;
   const useCase = new WorkStatusFunnelUseCase(repository);
 
   const { data } = await useCase.execute({
@@ -60,11 +55,10 @@ export const statusFunnel: AuthedRouteHandler<WorkStatusFunnelRoute> = async (
 
 export const completedCount: AuthedRouteHandler<CompletedWorksCountRoute> =
   async (c) => {
-    const dataSource = await ensureInitialized();
-    const user = c.get("user");
+      const user = c.get("user");
     const { from, to, type } = c.req.valid("query");
 
-    const repository = new TypeORMWorkAnalyticsRepository(dataSource);
+    const repository = c.get("container").repositories.workAnalytics;
     const useCase = new CompletedWorksCountUseCase(repository);
 
     const { data } = await useCase.execute({
@@ -79,11 +73,10 @@ export const completedCount: AuthedRouteHandler<CompletedWorksCountRoute> =
 export const avgWishlistWaitTime: AuthedRouteHandler<
   AvgWishlistWaitTimeRoute
 > = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
   const { from, to, type } = c.req.valid("query");
 
-  const repository = new TypeORMWorkAnalyticsRepository(dataSource);
+  const repository = c.get("container").repositories.workAnalytics;
   const useCase = new AvgWishlistWaitTimeUseCase(repository);
 
   const { data } = await useCase.execute({
@@ -98,10 +91,9 @@ export const avgWishlistWaitTime: AuthedRouteHandler<
 export const summary: AuthedRouteHandler<WorkConsumptionSummaryRoute> = async (
   c,
 ) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
-  const repository = new TypeORMWorkAnalyticsRepository(dataSource);
+  const repository = c.get("container").repositories.workAnalytics;
   const useCase = new WorkConsumptionSummaryUseCase(repository);
 
   const { consumedThisMonth, backlogNow, inProgressNow } =

@@ -1,4 +1,4 @@
-import type { DataSource, DeepPartial, Repository } from "typeorm";
+import type { EntityManager, DeepPartial, Repository } from "typeorm";
 import { CourseDetail } from "@/db/entities/course-detail.entity";
 import type {
   CourseDetailRepository,
@@ -8,8 +8,8 @@ import type {
 export class TypeORMCourseDetailRepository implements CourseDetailRepository {
   protected readonly repo: Repository<CourseDetail>;
 
-  constructor(dataSource: DataSource) {
-    this.repo = dataSource.getRepository(CourseDetail);
+  constructor(manager: EntityManager) {
+    this.repo = manager.getRepository(CourseDetail);
   }
   async create(courseDetail: CreateCourseDetailInput): Promise<CourseDetail> {
     const data = await this.repo.save(this.repo.create(courseDetail));

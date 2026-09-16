@@ -1,5 +1,4 @@
 import * as HttpStatusCodes from "stoker/http-status-codes";
-import { ensureInitialized } from "@/lib/utils";
 import type { AuthedRouteHandler } from "@/lib/types";
 import type {
   CreateTopicRoute,
@@ -15,16 +14,14 @@ import { UpdateUserTopicUseCase } from "@/use-cases/update-user-topic";
 import { DeleteUserTopicUseCase } from "@/use-cases/delete-user-topic";
 import { CreateUserTopicUseCase } from "@/use-cases/create-user-topic";
 import { GetUserTopicTreeUseCase } from "@/use-cases/get-user-topic-tree";
-import { TypeORMTopicRepository } from "@/repositories/typeorm/typeorm-topic-repository";
 import { TopicPresenter } from "@/presenters/topic-presenter";
 
 export const create: AuthedRouteHandler<CreateTopicRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const payload = c.req.valid("json");
 
-  const topicsRepository = new TypeORMTopicRepository(dataSource);
+  const topicsRepository = c.get("container").repositories.topics;
   const useCase = new CreateUserTopicUseCase(topicsRepository);
 
   const { topic } = await useCase.execute({
@@ -36,10 +33,9 @@ export const create: AuthedRouteHandler<CreateTopicRoute> = async (c) => {
 };
 
 export const list: AuthedRouteHandler<ListTopicsRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
-  const topicsRepository = new TypeORMTopicRepository(dataSource);
+  const topicsRepository = c.get("container").repositories.topics;
   const useCase = new GetUserTopicsUseCase(topicsRepository);
 
   const { topics } = await useCase.execute({ userId: user.id });
@@ -48,12 +44,11 @@ export const list: AuthedRouteHandler<ListTopicsRoute> = async (c) => {
 };
 
 export const get: AuthedRouteHandler<GetTopicRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const topicsRepository = new TypeORMTopicRepository(dataSource);
+  const topicsRepository = c.get("container").repositories.topics;
   const useCase = new GetUserTopicUseCase(topicsRepository);
 
   const result = await useCase.execute({ userId: user.id, topicId: id });
@@ -66,13 +61,12 @@ export const get: AuthedRouteHandler<GetTopicRoute> = async (c) => {
 };
 
 export const update: AuthedRouteHandler<UpdateTopicRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
   const payload = c.req.valid("json");
 
-  const topicsRepository = new TypeORMTopicRepository(dataSource);
+  const topicsRepository = c.get("container").repositories.topics;
   const useCase = new UpdateUserTopicUseCase(topicsRepository);
 
   const { topic } = await useCase.execute({
@@ -89,12 +83,11 @@ export const update: AuthedRouteHandler<UpdateTopicRoute> = async (c) => {
 };
 
 export const deleteTopic: AuthedRouteHandler<DeleteTopicRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const topicsRepository = new TypeORMTopicRepository(dataSource);
+  const topicsRepository = c.get("container").repositories.topics;
   const useCase = new DeleteUserTopicUseCase(topicsRepository);
 
   const { success } = await useCase.execute({
@@ -113,12 +106,11 @@ export const deleteTopic: AuthedRouteHandler<DeleteTopicRoute> = async (c) => {
 };
 
 export const tree: AuthedRouteHandler<TopicTreeRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const topicsRepository = new TypeORMTopicRepository(dataSource);
+  const topicsRepository = c.get("container").repositories.topics;
   const useCase = new GetUserTopicTreeUseCase(topicsRepository);
 
   const result = await useCase.execute({ userId: user.id, rootTopicId: id });

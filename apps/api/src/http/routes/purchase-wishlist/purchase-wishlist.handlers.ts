@@ -1,9 +1,6 @@
 import * as HttpStatusCodes from "stoker/http-status-codes";
 import type { AuthedRouteHandler } from "@/lib/types";
-import { ensureInitialized } from "@/lib/utils";
 import { PurchaseWishlistPresenter } from "@/presenters/purchase-wishlist-presenter";
-import { TypeORMPurchaseWishlistRepository } from "@/repositories/typeorm/typeorm-purchase-wishlist-repository";
-import { TypeORMWorkRepository } from "@/repositories/typeorm/typeorm-work-repository";
 import { CreatePurchaseWishlistUseCase } from "@/use-cases/create-purchase-wishlist-use-case";
 import { DeletePurchaseWishlistUseCase } from "@/use-cases/delete-purchase-wishlist-use-case";
 import { GetPurchaseWishlistCountByMonthUseCase } from "@/use-cases/get-purchase-items-count-by-month";
@@ -21,19 +18,15 @@ import type {
   UpdatePurchaseWishlistRoute,
 } from "./purchase-wishlist.routes";
 
-
 export const create: AuthedRouteHandler<CreatePurchaseWishlistRoute> = async (
   c,
 ) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const payload = c.req.valid("json");
 
-  const purchaseWishlistRepository = new TypeORMPurchaseWishlistRepository(
-    dataSource,
-  );
-  const worksRepository = new TypeORMWorkRepository(dataSource);
+  const purchaseWishlistRepository = c.get("container").repositories.purchaseWishlist;
+  const worksRepository = c.get("container").repositories.works;
   const useCase = new CreatePurchaseWishlistUseCase(
     purchaseWishlistRepository,
     worksRepository,
@@ -55,12 +48,9 @@ export const create: AuthedRouteHandler<CreatePurchaseWishlistRoute> = async (
 };
 
 export const list: AuthedRouteHandler<ListPurchaseWishlistRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
-  const purchaseWishlistRepository = new TypeORMPurchaseWishlistRepository(
-    dataSource,
-  );
+  const purchaseWishlistRepository = c.get("container").repositories.purchaseWishlist;
   const useCase = new GetUserPurchaseWishlistUseCase(
     purchaseWishlistRepository,
   );
@@ -76,12 +66,9 @@ export const list: AuthedRouteHandler<ListPurchaseWishlistRoute> = async (c) => 
 export const summary: AuthedRouteHandler<PendingWishlistSummaryRoute> = async (
   c,
 ) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
-  const purchaseWishlistRepository = new TypeORMPurchaseWishlistRepository(
-    dataSource,
-  );
+  const purchaseWishlistRepository = c.get("container").repositories.purchaseWishlist;
   const useCase = new PendingWishlistSummaryUseCase(
     purchaseWishlistRepository,
   );
@@ -102,13 +89,10 @@ export const summary: AuthedRouteHandler<PendingWishlistSummaryRoute> = async (
 export const monthlyCounts: AuthedRouteHandler<
   MonthlyPurchaseCountsRoute
 > = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
   const { year } = c.req.valid("query");
 
-  const purchaseWishlistRepository = new TypeORMPurchaseWishlistRepository(
-    dataSource,
-  );
+  const purchaseWishlistRepository = c.get("container").repositories.purchaseWishlist;
   const useCase = new GetPurchaseWishlistCountByMonthUseCase(
     purchaseWishlistRepository,
   );
@@ -126,14 +110,11 @@ export const monthlyCounts: AuthedRouteHandler<
 };
 
 export const get: AuthedRouteHandler<GetPurchaseWishlistRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const purchaseWishlistRepository = new TypeORMPurchaseWishlistRepository(
-    dataSource,
-  );
+  const purchaseWishlistRepository = c.get("container").repositories.purchaseWishlist;
   const useCase = new GetPurchaseWishlistUseCase(purchaseWishlistRepository);
 
   const result = await useCase.execute({
@@ -157,16 +138,13 @@ export const get: AuthedRouteHandler<GetPurchaseWishlistRoute> = async (c) => {
 export const update: AuthedRouteHandler<UpdatePurchaseWishlistRoute> = async (
   c,
 ) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
   const payload = c.req.valid("json");
 
-  const purchaseWishlistRepository = new TypeORMPurchaseWishlistRepository(
-    dataSource,
-  );
-  const worksRepository = new TypeORMWorkRepository(dataSource);
+  const purchaseWishlistRepository = c.get("container").repositories.purchaseWishlist;
+  const worksRepository = c.get("container").repositories.works;
   const useCase = new UpdatePurchaseWishlistUseCase(
     purchaseWishlistRepository,
     worksRepository,
@@ -195,14 +173,11 @@ export const update: AuthedRouteHandler<UpdatePurchaseWishlistRoute> = async (
 export const deletePurchaseWishlist: AuthedRouteHandler<
   DeletePurchaseWishlistRoute
 > = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const purchaseWishlistRepository = new TypeORMPurchaseWishlistRepository(
-    dataSource,
-  );
+  const purchaseWishlistRepository = c.get("container").repositories.purchaseWishlist;
   const useCase = new DeletePurchaseWishlistUseCase(
     purchaseWishlistRepository,
   );

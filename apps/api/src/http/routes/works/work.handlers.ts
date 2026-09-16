@@ -1,14 +1,6 @@
 import * as HttpStatusCodes from "stoker/http-status-codes";
 import type { AuthedRouteHandler } from "@/lib/types";
-import { ensureInitialized } from "@/lib/utils";
 import { WorkPresenter } from "@/presenters/work-presenter";
-import { TypeORMArticleDetailRepository } from "@/repositories/typeorm/typeorm-article-detail-repository";
-import { TypeORMBookDetailRepository } from "@/repositories/typeorm/typeorm-book-detail-repository";
-import { TypeORMCourseDetailRepository } from "@/repositories/typeorm/typeorm-course-detail-repository";
-import { TypeORMMovieDetailRepository } from "@/repositories/typeorm/typeorm-movie-detail-repository";
-import { TypeORMVideoDetailRepository } from "@/repositories/typeorm/typeorm-video-detail-repository";
-import { TypeORMWorkRepository } from "@/repositories/typeorm/typeorm-work-repository";
-import type { WorkDetailRepositories } from "@/repositories/work-detail-repositories";
 import { CreateWorkUseCase } from "@/use-cases/create-work";
 import { DeleteUserWorkUseCase } from "@/use-cases/delete-user-work";
 import { GetUserWorksUseCase } from "@/use-cases/get-user-works";
@@ -20,43 +12,31 @@ import type {
   UpdateWorkRoute,
 } from "./work.routes";
 
-
-async function makeDetailRepositories(): Promise<WorkDetailRepositories> {
-  const dataSource = await ensureInitialized();
-
-  return {
-    book: new TypeORMBookDetailRepository(dataSource),
-    movie: new TypeORMMovieDetailRepository(dataSource),
-    article: new TypeORMArticleDetailRepository(dataSource),
-    course: new TypeORMCourseDetailRepository(dataSource),
-    video: new TypeORMVideoDetailRepository(dataSource),
-  };
-}
-
 export const create: AuthedRouteHandler<CreateWorkRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const payload = c.req.valid("json");
 
-  const worksRepository = new TypeORMWorkRepository(dataSource);
-  const detailRepositories = await makeDetailRepositories();
-  const useCase = new CreateWorkUseCase(worksRepository, detailRepositories);
+  // Creating a work writes the work row and its detail row. Both happen in
+  // one transaction so a failure on the second cannot leave an orphan work
+  // that every read path assumes cannot exist.
+  const { work, detail } = await c.get("container").runInTransaction((tx) => {
+    const useCase = new CreateWorkUseCase(
+      tx.repositories.works,
+      tx.repositories.workDetails,
+    );
 
-  const { work, detail } = await useCase.execute({
-    userId: user.id,
-    payload,
+    return useCase.execute({ userId: user.id, payload });
   });
 
   return c.json(WorkPresenter.toHTTP(work, detail), HttpStatusCodes.OK);
 };
 
 export const list: AuthedRouteHandler<ListWorksRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
-  const worksRepository = new TypeORMWorkRepository(dataSource);
-  const detailRepositories = await makeDetailRepositories();
+  const worksRepository = c.get("container").repositories.works;
+  const detailRepositories = c.get("container").repositories.workDetails;
   const useCase = new GetUserWorksUseCase(worksRepository, detailRepositories);
 
   const { works } = await useCase.execute({ userId: user.id });
@@ -65,20 +45,20 @@ export const list: AuthedRouteHandler<ListWorksRoute> = async (c) => {
 };
 
 export const update: AuthedRouteHandler<UpdateWorkRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
   const payload = c.req.valid("json");
 
-  const worksRepository = new TypeORMWorkRepository(dataSource);
-  const detailRepositories = await makeDetailRepositories();
-  const useCase = new UpdateUserWorkUseCase(worksRepository, detailRepositories);
+  // Updating a work touches the work row and may insert or update its detail
+  // row; a partial apply would leave the two disagreeing.
+  const { work } = await c.get("container").runInTransaction((tx) => {
+    const useCase = new UpdateUserWorkUseCase(
+      tx.repositories.works,
+      tx.repositories.workDetails,
+    );
 
-  const { work } = await useCase.execute({
-    userId: user.id,
-    workId: id,
-    payload,
+    return useCase.execute({ userId: user.id, workId: id, payload });
   });
 
   if (!work) {
@@ -88,18 +68,18 @@ export const update: AuthedRouteHandler<UpdateWorkRoute> = async (c) => {
     );
   }
 
+  const detailRepositories = c.get("container").repositories.workDetails;
   const detail = await detailRepositories[work.type].findByWorkId(work.id);
 
   return c.json(WorkPresenter.toHTTP(work, detail), HttpStatusCodes.OK);
 };
 
 export const deleteWork: AuthedRouteHandler<DeleteWorkRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const worksRepository = new TypeORMWorkRepository(dataSource);
+  const worksRepository = c.get("container").repositories.works;
   const useCase = new DeleteUserWorkUseCase(worksRepository);
 
   const { success } = await useCase.execute({ userId: user.id, workId: id });

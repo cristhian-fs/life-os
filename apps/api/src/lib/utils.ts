@@ -1,12 +1,5 @@
-import { AppDataSource } from "@/db/data-source";
 import type { Habit } from "@/db/entities/habit.entity";
 import { subDays } from "date-fns";
-
-export async function ensureInitialized() {
-  if (!AppDataSource.isInitialized) await AppDataSource.initialize();
-
-  return AppDataSource;
-}
 
 export const PERIODS = [
   "week",

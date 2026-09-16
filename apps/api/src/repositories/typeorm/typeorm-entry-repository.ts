@@ -1,4 +1,4 @@
-import type { Repository, DataSource, DeepPartial } from "typeorm";
+import type { Repository, EntityManager, DeepPartial } from "typeorm";
 import { Entry } from "@/db/entities/entry.entity";
 import type {
   CreateEntryInput,
@@ -9,8 +9,8 @@ import type {
 export class TypeORMEntryRepository implements EntryRepository {
   protected readonly repo: Repository<Entry>;
 
-  constructor(dataSource: DataSource) {
-    this.repo = dataSource.getRepository(Entry);
+  constructor(manager: EntityManager) {
+    this.repo = manager.getRepository(Entry);
   }
   async create(entry: CreateEntryInput): Promise<Entry> {
     const data = await this.repo.save(this.repo.create(entry));

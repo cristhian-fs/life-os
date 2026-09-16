@@ -1,5 +1,4 @@
 import * as HttpStatusCodes from "stoker/http-status-codes";
-import { ensureInitialized } from "@/lib/utils";
 import type { AuthedRouteHandler } from "@/lib/types";
 import type {
   ArchiveHabitRoute,
@@ -18,8 +17,6 @@ import type {
 import { GetUserHabitsUseCase } from "@/use-cases/get-user-habits";
 import { GetUserHabitUseCase } from "@/use-cases/get-user-habit";
 import { UpdateUserHabitUseCase } from "@/use-cases/update-user-habit";
-import { TypeORMHabitRepository } from "@/repositories/typeorm/typeorm-habit-repository";
-import { TypeORMEntryRepository } from "@/repositories/typeorm/typeorm-entry-repository";
 import { HabitPresenter } from "@/presenters/habit-presenter";
 import { StreakPresenter } from "@/presenters/streak-presenter";
 import { ScorePresenter } from "@/presenters/score-presenter";
@@ -35,12 +32,11 @@ import { HabitsTodayUseCase } from "@/use-cases/habits-today-use-case";
 import { HabitsProgressSummaryUseCase } from "@/use-cases/habits-progress-summary-use-case";
 
 export const create: AuthedRouteHandler<CreateHabitRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const payload = c.req.valid("json");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
   const useCase = new CreateUserHabitUseCase(habitsRepository);
 
   const habit = await useCase.execute({
@@ -52,10 +48,9 @@ export const create: AuthedRouteHandler<CreateHabitRoute> = async (c) => {
 };
 
 export const list: AuthedRouteHandler<ListHabitsRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
   const useCase = new GetUserHabitsUseCase(habitsRepository);
 
   const habits = await useCase.execute({ userId: user.id });
@@ -64,11 +59,10 @@ export const list: AuthedRouteHandler<ListHabitsRoute> = async (c) => {
 };
 
 export const today: AuthedRouteHandler<TodayHabitsRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
-  const entriesRepository = new TypeORMEntryRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
+  const entriesRepository = c.get("container").repositories.entries;
   const useCase = new HabitsTodayUseCase(habitsRepository, entriesRepository);
 
   const { habits } = await useCase.execute({ userId: user.id });
@@ -79,11 +73,10 @@ export const today: AuthedRouteHandler<TodayHabitsRoute> = async (c) => {
 export const progressSummary: AuthedRouteHandler<
   HabitProgressSummaryRoute
 > = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
-  const entriesRepository = new TypeORMEntryRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
+  const entriesRepository = c.get("container").repositories.entries;
   const useCase = new HabitsProgressSummaryUseCase(
     habitsRepository,
     entriesRepository,
@@ -107,12 +100,11 @@ export const progressSummary: AuthedRouteHandler<
 };
 
 export const get: AuthedRouteHandler<GetHabitRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
   const useCase = new GetUserHabitUseCase(habitsRepository);
 
   const result = await useCase.execute({ userId: user.id, habitId: id });
@@ -125,13 +117,12 @@ export const get: AuthedRouteHandler<GetHabitRoute> = async (c) => {
 };
 
 export const update: AuthedRouteHandler<UpdateHabitRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
   const payload = c.req.valid("json");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
   const useCase = new UpdateUserHabitUseCase(habitsRepository);
 
   const { habit } = await useCase.execute({
@@ -148,12 +139,11 @@ export const update: AuthedRouteHandler<UpdateHabitRoute> = async (c) => {
 };
 
 export const deleteHabit: AuthedRouteHandler<DeleteHabitRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
   const useCase = new DeleteUserHabitUseCase(habitsRepository);
 
   const { success } = await useCase.execute({
@@ -172,12 +162,11 @@ export const deleteHabit: AuthedRouteHandler<DeleteHabitRoute> = async (c) => {
 };
 
 export const archiveHabit: AuthedRouteHandler<ArchiveHabitRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
   const useCase = new ArchiveUserHabitUseCase(habitsRepository);
 
   const result = await useCase.execute({
@@ -193,13 +182,12 @@ export const archiveHabit: AuthedRouteHandler<ArchiveHabitRoute> = async (c) => 
 };
 
 export const bestStreaks: AuthedRouteHandler<BestStreaksRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
-  const entriesRepository = new TypeORMEntryRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
+  const entriesRepository = c.get("container").repositories.entries;
   const useCase = new BestStreaksUseCase(habitsRepository, entriesRepository);
 
   const result = await useCase.execute({ userId: user.id, habitId: id });
@@ -212,14 +200,13 @@ export const bestStreaks: AuthedRouteHandler<BestStreaksRoute> = async (c) => {
 };
 
 export const scoreHistory: AuthedRouteHandler<ScoreHistoryRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
   const { period } = c.req.valid("query");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
-  const entriesRepository = new TypeORMEntryRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
+  const entriesRepository = c.get("container").repositories.entries;
   const useCase = new ScoreHistoryUseCase(habitsRepository, entriesRepository);
 
   const result = await useCase.execute({ userId: user.id, habitId: id, period });
@@ -232,14 +219,13 @@ export const scoreHistory: AuthedRouteHandler<ScoreHistoryRoute> = async (c) => 
 };
 
 export const historyBar: AuthedRouteHandler<HistoryBarRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
   const { period } = c.req.valid("query");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
-  const entriesRepository = new TypeORMEntryRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
+  const entriesRepository = c.get("container").repositories.entries;
   const useCase = new HistoryBarUseCase(habitsRepository, entriesRepository);
 
   const result = await useCase.execute({ userId: user.id, habitId: id, period });
@@ -252,13 +238,12 @@ export const historyBar: AuthedRouteHandler<HistoryBarRoute> = async (c) => {
 };
 
 export const calendarMap: AuthedRouteHandler<CalendarMapRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
-  const entriesRepository = new TypeORMEntryRepository(dataSource);
+  const habitsRepository = c.get("container").repositories.habits;
+  const entriesRepository = c.get("container").repositories.entries;
   const useCase = new CalendarMapUseCase(habitsRepository, entriesRepository);
 
   const result = await useCase.execute({ userId: user.id, habitId: id });

@@ -1,4 +1,4 @@
-import type { DataSource, DeepPartial, Repository } from "typeorm";
+import type { EntityManager, DeepPartial, Repository } from "typeorm";
 import { PurchaseWishlist } from "@/db/entities/purchase-wishlist.entity";
 import type {
   CreatedByMonthCount,
@@ -11,8 +11,8 @@ import type {
 export class TypeORMPurchaseWishlistRepository implements PurchaseWishlistRepository {
   protected readonly repo: Repository<PurchaseWishlist>;
 
-  constructor(dataSource: DataSource) {
-    this.repo = dataSource.getRepository(PurchaseWishlist);
+  constructor(manager: EntityManager) {
+    this.repo = manager.getRepository(PurchaseWishlist);
   }
   async delete(purchaseWishlistId: string): Promise<void> {
     await this.repo.delete({ id: purchaseWishlistId });

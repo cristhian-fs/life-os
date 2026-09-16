@@ -1,4 +1,4 @@
-import type { DataSource, DeepPartial, Repository } from "typeorm";
+import type { EntityManager, DeepPartial, Repository } from "typeorm";
 import { Topic, TopicStatus } from "@/db/entities/topic.entity";
 import type {
   CreateTopicInput,
@@ -8,8 +8,8 @@ import type {
 export class TypeORMTopicRepository implements TopicRepository {
   protected readonly repo: Repository<Topic>;
 
-  constructor(dataSource: DataSource) {
-    this.repo = dataSource.getRepository(Topic);
+  constructor(manager: EntityManager) {
+    this.repo = manager.getRepository(Topic);
   }
 
   async create(topic: CreateTopicInput): Promise<Topic> {

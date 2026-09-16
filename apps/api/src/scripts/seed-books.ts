@@ -98,8 +98,8 @@ const BOOKS: BookSeed[] = [
 async function seed() {
   const dataSource = await AppDataSource.initialize();
 
-  const workRepository = new TypeORMWorkRepository(dataSource);
-  const bookDetailRepository = new TypeORMBookDetailRepository(dataSource);
+  const workRepository = new TypeORMWorkRepository(dataSource.manager);
+  const bookDetailRepository = new TypeORMBookDetailRepository(dataSource.manager);
 
   for (const book of BOOKS) {
     const work = await workRepository.create({

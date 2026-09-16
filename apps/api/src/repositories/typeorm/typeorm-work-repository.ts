@@ -1,4 +1,4 @@
-import type { DataSource, DeepPartial, Repository } from "typeorm";
+import type { EntityManager, DeepPartial, Repository } from "typeorm";
 import { Work } from "@/db/entities/work.entity";
 import type {
   CreateWorkInput,
@@ -8,8 +8,8 @@ import type {
 export class TypeORMWorkRepository implements WorkRepository {
   protected readonly repo: Repository<Work>;
 
-  constructor(dataSource: DataSource) {
-    this.repo = dataSource.getRepository(Work);
+  constructor(manager: EntityManager) {
+    this.repo = manager.getRepository(Work);
   }
   async delete(workId: string): Promise<void> {
     await this.repo.delete({ id: workId });

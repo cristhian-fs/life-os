@@ -1,5 +1,4 @@
 import * as HttpStatusCodes from "stoker/http-status-codes";
-import { ensureInitialized } from "@/lib/utils";
 import type { AuthedRouteHandler } from "@/lib/types";
 import type {
   CreateEntryRoute,
@@ -11,18 +10,15 @@ import { CreateUserEntryUseCase } from "@/use-cases/create-user-entry";
 import { GetUserEntriesUseCase } from "@/use-cases/get-user-entries";
 import { UpdateUserEntryUseCase } from "@/use-cases/update-user-entry";
 import { DeleteUserEntryUseCase } from "@/use-cases/delete-user-entry";
-import { TypeORMEntryRepository } from "@/repositories/typeorm/typeorm-entry-repository";
-import { TypeORMHabitRepository } from "@/repositories/typeorm/typeorm-habit-repository";
 import { EntryPresenter } from "@/presenters/entry-presenter";
 
 export const create: AuthedRouteHandler<CreateEntryRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const payload = c.req.valid("json");
 
-  const entriesRepository = new TypeORMEntryRepository(dataSource);
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
+  const entriesRepository = c.get("container").repositories.entries;
+  const habitsRepository = c.get("container").repositories.habits;
   const useCase = new CreateUserEntryUseCase(
     entriesRepository,
     habitsRepository,
@@ -45,13 +41,12 @@ export const create: AuthedRouteHandler<CreateEntryRoute> = async (c) => {
 };
 
 export const list: AuthedRouteHandler<ListEntriesRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { habitId, startDate, endDate } = c.req.valid("query");
 
-  const entriesRepository = new TypeORMEntryRepository(dataSource);
-  const habitsRepository = new TypeORMHabitRepository(dataSource);
+  const entriesRepository = c.get("container").repositories.entries;
+  const habitsRepository = c.get("container").repositories.habits;
   const useCase = new GetUserEntriesUseCase(
     entriesRepository,
     habitsRepository,
@@ -76,13 +71,12 @@ export const list: AuthedRouteHandler<ListEntriesRoute> = async (c) => {
 };
 
 export const update: AuthedRouteHandler<UpdateEntryRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
   const { date, ...rest } = c.req.valid("json");
 
-  const entriesRepository = new TypeORMEntryRepository(dataSource);
+  const entriesRepository = c.get("container").repositories.entries;
   const useCase = new UpdateUserEntryUseCase(entriesRepository);
 
   const { entry } = await useCase.execute({
@@ -99,12 +93,11 @@ export const update: AuthedRouteHandler<UpdateEntryRoute> = async (c) => {
 };
 
 export const deleteEntry: AuthedRouteHandler<DeleteEntryRoute> = async (c) => {
-  const dataSource = await ensureInitialized();
   const user = c.get("user");
 
   const { id } = c.req.valid("param");
 
-  const entriesRepository = new TypeORMEntryRepository(dataSource);
+  const entriesRepository = c.get("container").repositories.entries;
   const useCase = new DeleteUserEntryUseCase(entriesRepository);
 
   const { success } = await useCase.execute({

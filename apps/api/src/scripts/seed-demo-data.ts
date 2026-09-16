@@ -108,8 +108,8 @@ const HABITS: HabitSeed[] = [
 const SKIP_RATE = 0.18; // chance a given active day never got an entry at all
 
 async function seedHabits() {
-  const habitsRepository = new TypeORMHabitRepository(AppDataSource);
-  const entriesRepository = new TypeORMEntryRepository(AppDataSource);
+  const habitsRepository = new TypeORMHabitRepository(AppDataSource.manager);
+  const entriesRepository = new TypeORMEntryRepository(AppDataSource.manager);
   const rawHabitRepo = AppDataSource.getRepository(Habit);
 
   const today = toUTCMidnight(new Date());
@@ -209,7 +209,7 @@ function workContent(type: WorkType): { title: string; creator: string } {
 async function seedWorkDetail(type: WorkType, workId: string) {
   switch (type) {
     case WorkType.BOOK:
-      await new TypeORMBookDetailRepository(AppDataSource).create({
+      await new TypeORMBookDetailRepository(AppDataSource.manager).create({
         work_id: workId,
         isbn: faker.string.numeric(13),
         pages: faker.number.int({ min: 80, max: 900 }),
@@ -217,14 +217,14 @@ async function seedWorkDetail(type: WorkType, workId: string) {
       });
       return;
     case WorkType.MOVIE:
-      await new TypeORMMovieDetailRepository(AppDataSource).create({
+      await new TypeORMMovieDetailRepository(AppDataSource.manager).create({
         work_id: workId,
         runtime_minutes: faker.number.int({ min: 80, max: 180 }),
         director: faker.person.fullName(),
       });
       return;
     case WorkType.COURSE:
-      await new TypeORMCourseDetailRepository(AppDataSource).create({
+      await new TypeORMCourseDetailRepository(AppDataSource.manager).create({
         work_id: workId,
         platform: faker.helpers.arrayElement([
           "Udemy",
@@ -238,7 +238,7 @@ async function seedWorkDetail(type: WorkType, workId: string) {
       });
       return;
     case WorkType.ARTICLE:
-      await new TypeORMArticleDetailRepository(AppDataSource).create({
+      await new TypeORMArticleDetailRepository(AppDataSource.manager).create({
         work_id: workId,
         source_name: faker.company.name(),
         reading_time_minutes: faker.number.int({ min: 3, max: 20 }),
@@ -246,7 +246,7 @@ async function seedWorkDetail(type: WorkType, workId: string) {
       });
       return;
     case WorkType.VIDEO:
-      await new TypeORMVideoDetailRepository(AppDataSource).create({
+      await new TypeORMVideoDetailRepository(AppDataSource.manager).create({
         work_id: workId,
         platform: faker.helpers.arrayElement(["YouTube", "Vimeo", "Twitch"]),
         duration_minutes: faker.number.int({ min: 3, max: 180 }),
@@ -258,7 +258,7 @@ async function seedWorkDetail(type: WorkType, workId: string) {
 const WORKS_PER_COMBO = { min: 2, max: 4 };
 
 async function seedWorks(): Promise<{ id: string; type: WorkType }[]> {
-  const workRepository = new TypeORMWorkRepository(AppDataSource);
+  const workRepository = new TypeORMWorkRepository(AppDataSource.manager);
   const rawWorkRepo = AppDataSource.getRepository(Work);
 
   const now = new Date();
@@ -339,7 +339,7 @@ const STANDALONE_ITEMS = [
 ];
 
 async function seedPurchaseWishlist(works: { id: string; type: WorkType }[]) {
-  const repository = new TypeORMPurchaseWishlistRepository(AppDataSource);
+  const repository = new TypeORMPurchaseWishlistRepository(AppDataSource.manager);
   const bookWorks = works.filter((w) => w.type === WorkType.BOOK);
 
   const ITEM_COUNT = 18;

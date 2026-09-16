@@ -7,6 +7,7 @@ import * as HttpStatusCodes from "stoker/http-status-codes";
 import { serveEmojiFavicon } from "stoker/middlewares";
 import env from "@life-os/env";
 import authCors from "@/http/middlewares/auth-cors";
+import withContainer from "@/http/middlewares/with-container";
 import { loggedIn } from "@/http/middlewares/logged-in";
 import { pinoLogger } from "@/http/middlewares/pino-logger";
 import withSession from "@/http/middlewares/with-session";
@@ -78,6 +79,7 @@ export default function createApp() {
     .use(serveEmojiFavicon("📝"))
     .use(pinoLogger())
     .use("*", authCors)
+    .use("*", withContainer)
     .use("*", withSession)
     .use(
       rateLimiter({

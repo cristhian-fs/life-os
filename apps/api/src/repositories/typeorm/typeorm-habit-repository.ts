@@ -1,4 +1,4 @@
-import type { DataSource, DeepPartial, Repository } from "typeorm";
+import type { EntityManager, DeepPartial, Repository } from "typeorm";
 import { Habit, HabitStatus } from "@/db/entities/habit.entity";
 import type {
   CreateHabitInput,
@@ -8,8 +8,8 @@ import type {
 export class TypeORMHabitRepository implements HabitRepository {
   protected readonly repo: Repository<Habit>;
 
-  constructor(dataSource: DataSource) {
-    this.repo = dataSource.getRepository(Habit);
+  constructor(manager: EntityManager) {
+    this.repo = manager.getRepository(Habit);
   }
   async delete(habitId: string): Promise<void> {
     await this.repo.delete({ id: habitId });

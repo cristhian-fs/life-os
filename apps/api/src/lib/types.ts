@@ -5,6 +5,7 @@ import type { PinoLogger } from "hono-pino";
 import type { env as Environment } from "@life-os/env";
 
 import { auth } from "./auth";
+import type { Container } from "./container";
 
 export interface AppBindings {
   Bindings: Environment;
@@ -12,6 +13,7 @@ export interface AppBindings {
     logger: PinoLogger;
     user: typeof auth.$Infer.Session.user | null;
     session: typeof auth.$Infer.Session.session | null;
+    container: Container;
   };
 }
 

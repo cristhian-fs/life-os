@@ -1,5 +1,5 @@
 import { Work, WorkStatus, WorkType } from "@/db/entities/work.entity";
-import type { DataSource, Repository } from "typeorm";
+import type { EntityManager, Repository } from "typeorm";
 import type {
   DateRange,
   WorkAnalyticsRepository,
@@ -15,8 +15,8 @@ const BUCKET_UNIT_WHITELIST = {
 export class TypeORMWorkAnalyticsRepository implements WorkAnalyticsRepository {
   protected readonly repo: Repository<Work>;
 
-  constructor(dataSource: DataSource) {
-    this.repo = dataSource.getRepository(Work);
+  constructor(manager: EntityManager) {
+    this.repo = manager.getRepository(Work);
   }
 
   async countCompletedByBucket(

@@ -5,7 +5,6 @@ import { FetchOgImageUseCase } from "@/use-cases/fetch-og-image";
 import { UploadImageUseCase } from "@/use-cases/upload-image";
 import type { FetchOgImageRoute, UploadImageRoute } from "./upload.routes";
 
-
 export const uploadImage: AuthedRouteHandler<UploadImageRoute> = async (c) => {
   const { file } = c.req.valid("form");
   const body = Buffer.from(await file.arrayBuffer());
