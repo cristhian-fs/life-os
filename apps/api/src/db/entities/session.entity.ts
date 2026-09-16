@@ -1,4 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from "typeorm";
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryColumn,
+} from "typeorm";
 
 import { User } from "./user.entity";
 
@@ -7,6 +14,9 @@ export class Session {
   @PrimaryColumn({ type: "text" })
   id: string;
 
+  // better-auth looks sessions up by user on sign-out/revoke, and the
+  // ON DELETE CASCADE from user needs this to avoid a seq scan per deletion.
+  @Index()
   @Column({ type: "text", name: "userId" })
   userId: string;
 

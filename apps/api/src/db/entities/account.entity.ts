@@ -1,4 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from "typeorm";
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryColumn,
+} from "typeorm";
 
 import { User } from "./user.entity";
 
@@ -7,6 +14,9 @@ export class Account {
   @PrimaryColumn({ type: "text" })
   id: string;
 
+  // Looked up by user on every credential sign-in, and needed by the
+  // ON DELETE CASCADE from user.
+  @Index()
   @Column({ type: "text", name: "userId" })
   userId: string;
 

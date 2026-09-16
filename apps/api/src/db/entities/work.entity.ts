@@ -3,6 +3,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToOne,
@@ -32,6 +33,14 @@ export enum WorkStatus {
 }
 
 @Entity({ name: "work" })
+// The analytics query builders all filter user_id + status and then bucket by
+// a timestamp; these composites let Postgres satisfy the filter from an index
+// instead of scanning every row the user owns.
+// No standalone user_id or (user_id, status) index: both are leading prefixes
+// of these two, so Postgres already serves plain findManyByUserId from them
+// and extra indexes would only cost writes.
+@Index(["user_id", "status", "completed_at"])
+@Index(["user_id", "status", "created_at"])
 export class Work {
   @PrimaryGeneratedColumn("uuid")
   id: string;

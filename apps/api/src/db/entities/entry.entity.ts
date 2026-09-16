@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -11,10 +12,15 @@ import { Habit } from "./habit.entity";
 import { User } from "./user.entity";
 
 @Entity({ name: "entry" })
+// Every entry read is scoped to a habit and then to a date or date range
+// (findByHabitAndDateRange, findManyByIdsAndDate) — the composite serves both
+// the equality-only and the equality-plus-range case from one index.
+@Index(["habit_id", "date"])
 export class Entry {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
+  @Index()
   @Column({ type: "text" })
   user_id: string;
 

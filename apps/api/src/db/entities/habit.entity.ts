@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
@@ -32,6 +33,9 @@ export class Habit {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
+  // findManyByUserId is on the path of every habit screen and every
+  // analytics use case.
+  @Index()
   @Column({ type: "text" })
   user_id: string;
 
