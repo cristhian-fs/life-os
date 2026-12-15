@@ -1,6 +1,7 @@
 import {
   BookOpenIcon,
   GearSixIcon,
+  LeafIcon,
   ListBulletsIcon,
   ListChecksIcon,
   SquaresFourIcon,
@@ -54,6 +55,11 @@ export function useNavRoutes() {
   ]
 
   const navSecondary = [
+    {
+      title: t('routes.zen'),
+      url: '/zen',
+      icon: <LeafIcon />,
+    },
     {
       title: t('settings.title'),
       url: '/dashboard/settings',
