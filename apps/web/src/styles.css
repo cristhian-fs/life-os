@@ -826,6 +826,64 @@ body {
   --sidebar-ring: oklch(56.15% 0.017 264.43);
 }
 
+[data-color-theme='zen'] {
+  --background: oklch(98.8% 0.005 95);
+  --foreground: oklch(32% 0.025 265);
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(32% 0.025 265);
+  --popover: oklch(100% 0 0);
+  --popover-foreground: oklch(32% 0.025 265);
+  --primary: oklch(63% 0.09 186);
+  --primary-foreground: oklch(19% 0.03 186);
+  --secondary: oklch(95% 0.008 260);
+  --secondary-foreground: oklch(32% 0.025 265);
+  --muted: oklch(96.2% 0.007 260);
+  --muted-foreground: oklch(52% 0.025 260);
+  --accent: oklch(93% 0.03 186);
+  --accent-foreground: oklch(32% 0.025 265);
+  --border: oklch(91.5% 0.01 265);
+  --input: oklch(89% 0.012 265);
+  --ring: oklch(63% 0.09 186);
+  --sidebar: oklch(98.8% 0.005 95);
+  --sidebar-foreground: oklch(32% 0.025 265);
+  --sidebar-primary: oklch(63% 0.09 186);
+  --sidebar-primary-foreground: oklch(19% 0.03 186);
+  --sidebar-accent: oklch(93% 0.03 186);
+  --sidebar-accent-foreground: oklch(32% 0.025 265);
+  --sidebar-border: oklch(91.5% 0.01 265);
+  --sidebar-ring: oklch(63% 0.09 186);
+}
+
+/* Second selector: /zen scopes this theme to a wrapper inside <html class="dark">. */
+.dark[data-color-theme='zen'],
+.dark [data-color-theme='zen'] {
+  --background: oklch(21% 0.025 265);
+  --foreground: oklch(91% 0.012 265);
+  --card: oklch(26% 0.026 265);
+  --card-foreground: oklch(91% 0.012 265);
+  --popover: oklch(26% 0.026 265);
+  --popover-foreground: oklch(91% 0.012 265);
+  --primary: oklch(72% 0.09 186);
+  --primary-foreground: oklch(19% 0.03 186);
+  --secondary: oklch(32% 0.026 265);
+  --secondary-foreground: oklch(91% 0.012 265);
+  --muted: oklch(30.5% 0.026 265);
+  --muted-foreground: oklch(71% 0.022 262);
+  --accent: oklch(37% 0.04 186);
+  --accent-foreground: oklch(91% 0.012 265);
+  --border: oklch(35% 0.024 265);
+  --input: oklch(38% 0.024 265);
+  --ring: oklch(72% 0.09 186);
+  --sidebar: oklch(21% 0.025 265);
+  --sidebar-foreground: oklch(91% 0.012 265);
+  --sidebar-primary: oklch(72% 0.09 186);
+  --sidebar-primary-foreground: oklch(19% 0.03 186);
+  --sidebar-accent: oklch(37% 0.04 186);
+  --sidebar-accent-foreground: oklch(91% 0.012 265);
+  --sidebar-border: oklch(35% 0.024 265);
+  --sidebar-ring: oklch(72% 0.09 186);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

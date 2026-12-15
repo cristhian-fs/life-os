@@ -169,3 +169,16 @@ extracted from the image:
 
 - Light mode: not designed yet — this doc covers dark only. Decide when a screen actually needs it rather than guessing a light palette now.
 - `--warning*` tokens above are new; add them to `src/styles.css` `.dark` block (and a light equivalent, once light mode exists) before using them in components.
+
+## 8. Zen space (`/zen`)
+
+A calm 3×3 grid of small widgets over a light backdrop. It overrides the dark-only and flat-grid
+rules above for this one route.
+
+- **Theme:** `[data-color-theme='zen']` in `src/styles.css`, set on the `ZenLayout` wrapper only, so the
+  user's own color theme is untouched. Portaled popups (Select, Popover, Tooltip) render outside that
+  wrapper and lose the theme: prefer `NativeSelect` and inline controls here.
+- **Cards:** `bg-card/90`, `rounded-2xl`, 1px `border`, no shadow, 16px padding.
+- **Grid:** `gap-1`, `max-w-5xl`, rows `10rem / 13rem / 13rem`; one column below `md`.
+- **Backdrop:** drop an image at `public/zen-bg.webp`; until then the CSS gradient shows through.
+- **Consume only:** `src/features/zen` imports from other features. Only `routes/zen.tsx` imports from it.

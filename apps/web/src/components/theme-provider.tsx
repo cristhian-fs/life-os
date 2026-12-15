@@ -16,6 +16,7 @@ export const COLOR_THEMES = [
   'linear',
   'notion',
   'one',
+  'zen',
 ] as const
 
 export type ColorTheme = (typeof COLOR_THEMES)[number]
@@ -34,6 +35,7 @@ export const COLOR_THEME_LABELS: Record<ColorTheme, string> = {
   linear: 'Linear',
   notion: 'Notion',
   one: 'One',
+  zen: 'Zen',
 }
 
 type ThemeProviderProps = {
