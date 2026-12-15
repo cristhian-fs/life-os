@@ -19,7 +19,17 @@ import { useTranslation } from 'react-i18next'
 import { HabitActionsMenu } from './habit-actions-menu'
 import { HabitCalendarHeatmap } from './habit-calendar-heatmap'
 
-export function HabitCard({ habit }: { habit: Habit }) {
+const NAME_CLASS =
+  'block max-w-full truncate rounded-sm text-left text-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+
+export function HabitCard({
+  habit,
+  onOpen,
+}: {
+  habit: Habit
+  /** Opens the habit in place instead of navigating to its route. */
+  onOpen?: (habitId: string) => void
+}) {
   const { t } = useTranslation()
   const isActive = habit.status === HabitStatus.ACTIVE
   const checkIn = useCheckInHabit(habit.id)
@@ -75,13 +85,23 @@ export function HabitCard({ habit }: { habit: Habit }) {
             <ListChecksIcon className="size-3.5" />
           </div>
           <div className="min-w-0 flex-1">
-            <Link
-              to="/dashboard/habits/$habitId"
-              params={{ habitId: habit.id }}
-              className="block truncate rounded-sm text-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {habit.name}
-            </Link>
+            {onOpen ? (
+              <button
+                type="button"
+                onClick={() => onOpen(habit.id)}
+                className={NAME_CLASS}
+              >
+                {habit.name}
+              </button>
+            ) : (
+              <Link
+                to="/dashboard/habits/$habitId"
+                params={{ habitId: habit.id }}
+                className={NAME_CLASS}
+              >
+                {habit.name}
+              </Link>
+            )}
             <p className="truncate text-[11px] text-muted-foreground">
               {formatGoal(habit)}
             </p>
