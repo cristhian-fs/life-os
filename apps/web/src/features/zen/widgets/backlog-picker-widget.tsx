@@ -5,6 +5,7 @@ import {
   WidgetMessage,
   WidgetShell,
 } from '#/features/zen/components/widget-shell'
+import { VaultPanel } from '#/features/zen/panels'
 import { WorkStatus, WorkType } from '#/types/api'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -36,7 +37,12 @@ export function BacklogPickerWidget() {
   return (
     <WidgetShell
       label={t('zen.picker.label')}
-      href="/dashboard/vault"
+      panel={{
+        title: t('routes.vault.index'),
+        content: (
+          <VaultPanel initialTab={type === 'all' ? WorkType.BOOK : type} />
+        ),
+      }}
       className="justify-between gap-2"
     >
       {works.isLoading ? (

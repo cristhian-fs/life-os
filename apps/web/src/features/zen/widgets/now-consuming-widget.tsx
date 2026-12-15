@@ -4,6 +4,7 @@ import {
   WidgetMessage,
   WidgetShell,
 } from '#/features/zen/components/widget-shell'
+import { VaultPanel } from '#/features/zen/panels'
 import { WorkStatus } from '#/types/api'
 import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -18,7 +19,10 @@ export function NowConsumingWidget() {
   const Icon = work && workTypeIcon[work.type]
 
   return (
-    <WidgetShell label={t('zen.consuming.label')} href="/dashboard/vault">
+    <WidgetShell
+      label={t('zen.consuming.label')}
+      panel={{ title: t('routes.vault.index'), content: <VaultPanel /> }}
+    >
       {works.isLoading ? (
         <Skeleton className="h-16 w-full" />
       ) : !works.data ? (

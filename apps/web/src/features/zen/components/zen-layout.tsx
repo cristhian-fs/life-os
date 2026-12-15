@@ -1,5 +1,6 @@
 import { ArrowLeftIcon } from '@phosphor-icons/react'
 import { Link } from '@tanstack/react-router'
+import { useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // The first layer is optional: while public/zen-bg.webp doesn't exist the
@@ -15,11 +16,17 @@ const BACKDROP = [
 export function ZenLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation()
 
+  // On <body>, not this wrapper: dialogs, selects and popovers are portaled
+  // there. ThemeProvider only writes to <html>, so the user's theme is intact.
+  useLayoutEffect(() => {
+    document.body.dataset.colorTheme = 'zen'
+    return () => {
+      delete document.body.dataset.colorTheme
+    }
+  }, [])
+
   return (
-    <div
-      data-color-theme="zen"
-      className="relative isolate flex min-h-svh items-center justify-center bg-background px-4 py-16 text-foreground"
-    >
+    <div className="relative isolate flex min-h-svh items-center justify-center bg-background px-4 py-16 text-foreground">
       <div
         aria-hidden
         className="fixed inset-0 -z-10 dark:brightness-20"

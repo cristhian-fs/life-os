@@ -501,7 +501,10 @@ export default {
     },
     zen: {
       backToDashboard: 'Dashboard',
-      openPage: 'Open {{page}}',
+      expand: 'Expand {{page}}',
+      close: 'Close',
+      back: 'Back',
+      overview: 'Overview',
       loadError: 'Could not load this.',
       clock: { label: 'Clock' },
       theme: {

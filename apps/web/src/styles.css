@@ -854,7 +854,7 @@ body {
   --sidebar-ring: oklch(63% 0.09 186);
 }
 
-/* Second selector: /zen scopes this theme to a wrapper inside <html class="dark">. */
+/* Second selector: /zen scopes this theme to <body>, inside <html class="dark">. */
 .dark[data-color-theme='zen'],
 .dark [data-color-theme='zen'] {
   --background: oklch(21% 0.025 265);

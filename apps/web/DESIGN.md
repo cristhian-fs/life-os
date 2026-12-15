@@ -175,9 +175,12 @@ extracted from the image:
 A calm 3×3 grid of small widgets over a light backdrop. It overrides the dark-only and flat-grid
 rules above for this one route.
 
-- **Theme:** `[data-color-theme='zen']` in `src/styles.css`, set on the `ZenLayout` wrapper only, so the
-  user's own color theme is untouched. Portaled popups (Select, Popover, Tooltip) render outside that
-  wrapper and lose the theme: prefer `NativeSelect` and inline controls here.
+- **Theme:** `[data-color-theme='zen']` in `src/styles.css`, set on `<body>` while `ZenLayout` is mounted.
+  The user's own color theme lives on `<html>` and is untouched; portaled popups get the zen tokens too.
+- **Self-contained:** widgets never navigate. The corner button morphs the card into a panel
+  (`WidgetShell`'s `panel` prop, Motion `layoutId`) holding the same page component the dashboard route uses.
+- **Motion:** open is a 0.45s spring, close 0.35s with no bounce; inner views slide 12px in 200ms.
+  Reduced motion keeps the fades and drops the movement.
 - **Cards:** `bg-card/90`, `rounded-2xl`, 1px `border`, no shadow, 16px padding.
 - **Grid:** `gap-1`, `max-w-5xl`, rows `10rem / 13rem / 13rem`; one column below `md`.
 - **Backdrop:** drop an image at `public/zen-bg.webp`; until then the CSS gradient shows through.

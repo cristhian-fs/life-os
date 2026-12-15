@@ -2,6 +2,7 @@ import { WidgetShell } from '#/features/zen/components/widget-shell'
 import { usePomodoro } from '#/features/zen/hooks/use-pomodoro'
 import { formatRemaining } from '#/features/zen/lib/pomodoro'
 import type { PomodoroMode } from '#/features/zen/lib/pomodoro'
+import { StudyPanel } from '#/features/zen/panels'
 import {
   ArrowCounterClockwiseIcon,
   PauseIcon,
@@ -18,7 +19,7 @@ export function PomodoroWidget() {
   return (
     <WidgetShell
       label={t('zen.pomodoro.label')}
-      href="/dashboard/study"
+      panel={{ title: t('routes.study'), content: <StudyPanel /> }}
       className="gap-2"
     >
       <ToggleGroup

@@ -506,7 +506,10 @@ export default {
     },
     zen: {
       backToDashboard: 'Dashboard',
-      openPage: 'Abrir {{page}}',
+      expand: 'Expandir {{page}}',
+      close: 'Fechar',
+      back: 'Voltar',
+      overview: 'Visão geral',
       loadError: 'Não foi possível carregar.',
       clock: { label: 'Relógio' },
       theme: {
